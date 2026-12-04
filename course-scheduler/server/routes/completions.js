@@ -1,22 +1,17 @@
-
-/* global require, module */
-
 const express = require('express');
 const router = express.Router();
 const pool = require('../util/database');
 const { replaceCompletions } = require('../util/courseData');
+const authenticateToken = require('../util/authenticateToken');
 
-const USER_ID = 1; // M3: replaced by the logged-in user's id
 
-// GET all completed course IDs for the current user
+const USER_ID = 1;
+
+
 router.get('/completions', async (req, res) => {
     try {
-        const [rows] = await pool.query(
-            'SELECT course_id FROM completions WHERE user_id = ?',
-            [USER_ID]
-        );
-
-        res.json(rows.map(row => Number(row.course_id)));
+        const [rows] = await pool.query('SELECT course_id FROM completions WHERE user_id = ?', [userId]);
+        res.json(rows.map(row=> Number(row.course_id)))
     } catch (err) {
         console.error('COMPLETIONS ERROR:', err);
         res.status(500).json({ error: err.message });
@@ -24,7 +19,8 @@ router.get('/completions', async (req, res) => {
 });
 
 // PUT: replace the user's completed courses
-router.put('/completions', async (req, res) => {
+router.put('/completions', authenticateToken, async (req, res) => {
+    const userId = req.user.id;
     try {
         const courseIds = req.body;
 

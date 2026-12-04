@@ -4,6 +4,7 @@ const router = express.Router()
 const pool = require('../util/database')
 const validateCourse = require('../util/validateCourse')
 const {getCoursesWithPrereqs} = require('../util/courseData')
+const authenticateToken = require('../util/authenticateToken')
 
 router.get('/courses', async (req, res) => {
     try {
@@ -29,7 +30,7 @@ router.get('/courses/:id', async (req, res) => {
     }
 });
 
-router.post('/courses', async (req, res) => {
+router.post('/courses', authenticateToken, async (req, res) => {
     try {
         const error = validateCourse(req.body);
 
@@ -68,7 +69,7 @@ router.post('/courses', async (req, res) => {
     }
 });
 
-router.put('/courses/:id', async (req, res) => {
+router.put('/courses/:id', authenticateToken, async (req, res) => {
     try {
         const error = validateCourse(req.body);
 
@@ -117,7 +118,7 @@ router.put('/courses/:id', async (req, res) => {
     }
 });
 
-router.delete('/courses/:id', async (req, res) => {
+router.delete('/courses/:id', authenticateToken, async (req, res) => {
     try {
         const id = Number(req.params.id);
         const course = await getCoursesWithPrereqs(pool, id);

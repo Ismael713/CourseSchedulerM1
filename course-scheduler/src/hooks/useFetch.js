@@ -11,6 +11,13 @@ function useFetch(endpoint) {
         async function fetchData() {
             setIsPending(true);
             setError(null);
+            const token = localStorage.getItem('token');
+            const res = await fetch(endpoint, {
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...(token ? {Authorization: `Bearer ${token}` } : {})
+                }
+            })
 
             try {
                 const baseUrl = import.meta.env.VITE_API_BASE_URL;
