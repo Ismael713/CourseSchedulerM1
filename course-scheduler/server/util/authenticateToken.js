@@ -6,8 +6,10 @@ function authenticateToken(req, res, next) {
     if (!token)
         return res.status(401).json({ error: 'No token provided' })
     jwt.verify(token, process.env.ACCESS_TOKEN_SECRET, (err, user) => {
-        if (err)
+        if (err) {
+            console.error('JWT VERIFICATION ERROR:', err.message)
             return res.status(403).json({ error: 'Invalid or expired token' })
+        }
         req.user = user
         next()
     })

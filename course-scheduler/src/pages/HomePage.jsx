@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import {useState, useEffect} from 'react';
 import useFetch from '../hooks/useFetch';
 import CourseList from '../components/CourseList.jsx';
 import ProgressSummary from '../components/ProgressSummary.jsx';
@@ -23,8 +23,10 @@ function HomePage()
 
     const [completedCourses, setCompletedCourses] = useState([]);
 
-    useEffect(() => {
-        if (Array.isArray(savedCompletions)) {
+    useEffect(() =>
+    {
+        if (Array.isArray(savedCompletions))
+        {
             // eslint-disable-next-line react-hooks/set-state-in-effect
             setCompletedCourses(savedCompletions);
         }
@@ -34,33 +36,38 @@ function HomePage()
     const [saveNotice, setSaveNotice] = useState('');
 
 
-    const handleSave = async () => {
-        try {
-            setSaveNotice('');
+    const handleSave = async () =>
+    {
+        try
+        {
+            setSaveNotice('')
 
-            const baseUrl = import.meta.env.VITE_API_BASE_URL;
+            const baseUrl = import.meta.env.VITE_API_BASE_URL
+            const token = localStorage.getItem('accessToken')
 
             const response = await fetch(`${baseUrl}/api/completions`, {
                 method: 'PUT',
                 headers: {
-                    'Content-Type': 'application/json'
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${token}`
                 },
                 body: JSON.stringify(completedCourses)
-            });
+            })
 
-            const result = await response.json();
+            const result = await response.json()
 
-            if (!response.ok) {
-                throw new Error(result.error || 'Failed to save progress.');
+            if (!response.ok)
+            {
+                throw new Error(result.error || 'Failed to save progress.')
             }
 
-            setCompletedCourses(result);
-            setSaveNotice('Progress saved successfully!');
+            setCompletedCourses(result)
+            setSaveNotice('Progress saved successfully!')
+        } catch (err)
+        {
+            setSaveNotice(`Error: ${err.message}`)
         }
-        catch (err) {
-            setSaveNotice(`Error: ${err.message}`);
-        }
-    };
+    }
 
 
     const handleToggleCompleted = (courseId) =>

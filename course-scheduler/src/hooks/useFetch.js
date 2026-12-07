@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react'
 
 function useFetch(endpoint) {
@@ -6,50 +7,50 @@ function useFetch(endpoint) {
     const [error, setError] = useState(null)
 
     useEffect(() => {
-        const controller = new AbortController();
+        const controller = new AbortController()
 
         async function fetchData() {
-            setIsPending(true);
-            setError(null);
-            const token = localStorage.getItem('token');
-            const res = await fetch(endpoint, {
-                headers: {
-                    'Content-Type': 'application/json',
-                    ...(token ? {Authorization: `Bearer ${token}` } : {})
-                }
-            })
+            setIsPending(true)
+            setError(null)
 
             try {
-                const baseUrl = import.meta.env.VITE_API_BASE_URL;
+                const baseUrl = import.meta.env.VITE_API_BASE_URL
+                const token = localStorage.getItem('accessToken')
 
-                const resp = await fetch(
-                    `${baseUrl}${endpoint}`,
-                    { signal: controller.signal }
-                );
+                const resp = await fetch(`${baseUrl}${endpoint}`, {
+                    signal: controller.signal,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...(token ? {
+                            Authorization: `Bearer ${token}`
+                        } : {})
+                    }
+                })
 
                 if (!resp.ok) {
-                    throw new Error(`HTTP error: ${resp.status}`);
+                    throw new Error(`HTTP error: ${resp.status}`)
                 }
 
-                const result = await resp.json();
-                setData(result);
+                const result = await resp.json()
+                setData(result)
+
             } catch (err) {
                 if (err.name !== 'AbortError') {
-                    setError(err.message);
+                    setError(err.message)
                 }
             } finally {
                 if (!controller.signal.aborted) {
-                    setIsPending(false);
+                    setIsPending(false)
                 }
             }
         }
 
-        fetchData();
+        fetchData()
 
-        return () => controller.abort();
-    }, [endpoint]);
+        return () => controller.abort()
+    }, [endpoint])
 
-    return { data, isPending, error };
+    return { data, isPending, error }
 }
 
-export default useFetch;
+export default useFetch

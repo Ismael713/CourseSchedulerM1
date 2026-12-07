@@ -1,8 +1,9 @@
-import { Navigate } from 'react-router-dom'
+import {Navigate} from 'react-router-dom'
 
-function RequireAuth({ children }) {
+function RequireAuth({children})
+{
     const token = localStorage.getItem('accessToken')
-    if (!token) return <Navigate to='/login' replace />
+    if (!token) return <Navigate to='/login' replace/>
     return children
 }
 
