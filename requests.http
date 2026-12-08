@@ -1,0 +1,91 @@
+
+### Variables
+@authUrl = http://localhost:3001
+@apiUrl = http://localhost:3002/api
+
+# Change this username if it has already been registered.
+@username = aurora_http_test_2026
+@password = TestPassword123!
+
+### TEST 1: Register a new user
+POST {{authUrl}}/register
+Content-Type: application/json
+
+{
+  "userName": "{{username}}",
+  "password": "{{password}}"
+}
+
+### TEST 2: Login and capture JWT
+POST {{authUrl}}/login
+Content-Type: application/json
+
+{
+  "userName": "{{username}}",
+  "password": "{{password}}"
+}
+
+> {%
+    client.global.set("auth_token", response.body.accessToken);
+%}
+
+### TEST 3: GET completions WITHOUT token (expect 401)
+GET {{apiUrl}}/completions
+
+### TEST 4: GET completions WITH token (expect 200)
+GET {{apiUrl}}/completions
+Authorization: Bearer {{auth_token}}
+
+> {%
+    client.global.set("original_completions", JSON.stringify(response.body));
+%}
+
+### TEST 5: PUT completions WITHOUT token (expect 401)
+PUT {{apiUrl}}/completions
+Content-Type: application/json
+
+[]
+
+### TEST 6: PUT completions WITH token (expect 200)
+# Restores the same completions returned by Test 4.
+PUT {{apiUrl}}/completions
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{{original_completions}}
+
+### TEST 7: POST course WITHOUT token (expect 401)
+POST {{apiUrl}}/courses
+Content-Type: application/json
+
+{
+  "number": "HTTP9999",
+  "title": "HTTP Test Course",
+  "credits": 3,
+  "description": "Temporary course created by HTTP tests",
+  "prerequisites": []
+}
+
+### TEST 8: POST course WITH token (expect 201)
+POST {{apiUrl}}/courses
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "number": "HTTP{{$randomInt}}",
+  "title": "HTTP Test Course",
+  "credits": 3,
+  "description": "Temporary course created by HTTP tests",
+  "prerequisites": []
+}
+
+> {%
+    client.global.set("test_course_id", response.body.id);
+%}
+
+### TEST 9: DELETE course WITHOUT token (expect 401)
+DELETE {{apiUrl}}/courses/{{test_course_id}}
+
+### TEST 10: DELETE course WITH token (expect 200)
+DELETE {{apiUrl}}/courses/{{test_course_id}}
+Authorization: Bearer {{auth_token}}

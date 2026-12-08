@@ -52,7 +52,7 @@ function NavBar() {
                             </NavLink>
                         </li>
                         <button
-                            className="btn btn-danger"
+                            className="btn btn-outline-light"
                             onClick={handleLogout}
                         >
                             Logout
