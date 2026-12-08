@@ -1,8 +1,14 @@
-import { NavLink } from 'react-router-dom';
+import {NavLink, useNavigate} from 'react-router-dom';
 import '../assets/NavBar.css';
 import AULogo from '../assets/Aurora_spartans_logo.png';
 
 function NavBar() {
+    const navigate = useNavigate();
+
+    function handleLogout() {
+        localStorage.removeItem('accessToken');
+        navigate('/login', { replace: true });
+    }
     return (
         <nav className="navbar navbar-expand-lg navbar-dark">
             <div className="container-fluid">
@@ -45,6 +51,12 @@ function NavBar() {
                                 Register
                             </NavLink>
                         </li>
+                        <button
+                            className="btn btn-danger"
+                            onClick={handleLogout}
+                        >
+                            Logout
+                        </button>
                     </ul>
                 </div>
             </div>
